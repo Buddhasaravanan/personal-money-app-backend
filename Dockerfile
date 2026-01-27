@@ -1,17 +1,16 @@
-# Use Java 21 (since you use Java 21 locally)
-FROM eclipse-temurin:21-jdk
+# -------- Build stage --------
+FROM maven:3.9.6-eclipse-temurin-21 AS build
 
-# Set working directory
 WORKDIR /app
-
-# Copy all project files
 COPY . .
-
-# Build the application
 RUN mvn clean package -DskipTests
 
-# Expose port (Render will map automatically)
+# -------- Run stage --------
+FROM eclipse-temurin:21-jdk
+
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+
 EXPOSE 8081
 
-# Run the jar
-CMD ["java", "-jar", "target/financial-planner-0.0.1-SNAPSHOT.jar"]
+CMD ["java", "-jar", "app.jar"]
